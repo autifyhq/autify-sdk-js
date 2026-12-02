@@ -966,6 +966,8 @@ paths:
         `review_needed` is the number of "Review needed" element warnings raised
         by that execution. A count that climbs over recent results means the
         scenario's element locators are drifting.
+
+        To see an entry's steps, call `describeTestCaseResult` with its `id`.
       tags:
         - result
       security:
@@ -1074,9 +1076,9 @@ paths:
     get:
       operationId: describeResult
       summary: Get a test result.
-      description: "Get a test result.
-
-        "
+      description: |
+        To see a test case's steps, call `describeTestCaseResult` with its
+        `test_plan_capability_results[].test_case_results[].id`.
       tags:
         - result
       security:
@@ -1103,7 +1105,11 @@ paths:
         - name: get_details
           in: query
           required: false
-          description: "The flag to get details of the test case result.
+          description:
+            "The flag to get details of the test case result. Each test case
+            result then carries its `steps`, which is `null` when the test case has
+            no detailed output, for example one that ended in an internal error before
+            uploading it, is still running, or is past its retention period.
 
             "
           schema:
@@ -1253,8 +1259,8 @@ paths:
         failed step, compare its screenshot with the one from the step before it.
 
         Note: a step reports its keyword as `action_type`, the same enum
-        `listStepKeywords` and `describeScenario` use, rather than as a name. The
-        localized label the UI shows appears only in `describeResult` (`get_details`).
+        `listStepKeywords` and `describeScenario` use, rather than as a name. This
+        response doesn't include the localized label the UI shows.
 
         Values typed into a password field are returned as `******`.
       tags:
@@ -1435,6 +1441,10 @@ paths:
                         message:
                           type: string
                           default: Bad credentials
+        "402":
+          description: |
+            The contract of the organization that owns the workspace is not in effect.
+            No test was started.
         "404":
           description: Not found
           content:
@@ -2093,6 +2103,7 @@ components:
           "$ref": "#/components/schemas/User"
         description:
           type: string
+          nullable: true
         project_url:
           type: string
         steps:
@@ -2527,6 +2538,7 @@ components:
         last_use:
           type: string
           format: date-time
+          nullable: true
         creator:
           type: string
         created_at:
@@ -2567,7 +2579,7 @@ components:
       type: string
       description: mobile is deprecated and will be replaced by smartphone
       enum:
-        - desktop
+        - computer
         - mobile
         - smartphone
         - tablet
@@ -2581,6 +2593,8 @@ components:
         - edge
         - edge_legacy
         - ie
+        - chromium
+        - webkit
     TimezoneEnum:
       type: string
       enum:
@@ -2605,12 +2619,15 @@ components:
           type: string
         os_version:
           type: string
+          nullable: true
         browser:
           type: string
         browser_version:
           type: string
+          nullable: true
         device:
           type: string
+          nullable: true
         timezone:
           "$ref": "#/components/schemas/TimezoneEnum"
         resolution:
@@ -2629,14 +2646,17 @@ components:
           "$ref": "#/components/schemas/OsTypeEnum"
         os_version:
           type: string
+          nullable: true
         browser:
           type: string
         browser_type:
           "$ref": "#/components/schemas/BrowserTypeEnum"
         browser_version:
           type: string
+          nullable: true
         device:
           type: string
+          nullable: true
         device_type:
           "$ref": "#/components/schemas/DeviceTypeEnum"
         unsupported:
@@ -2850,9 +2870,8 @@ components:
           type: string
           description: |
             Step number within the executed test case, matching the numbering shown
-            in the result UI and returned by `describeResult` (`get_details`). Steps
-            inside a step group collapse onto one first-level number and get a
-            sub-number, e.g. "1", "2", "3-1", "3-2".
+            in the result UI. Steps inside a step group collapse onto one first-level
+            number and get a sub-number, e.g. "1", "2", "3-1", "3-2".
         id:
           type: integer
           description: |
@@ -3095,6 +3114,7 @@ components:
           type: string
         last_use:
           type: string
+          nullable: true
         created_at:
           type: string
         updated_at:

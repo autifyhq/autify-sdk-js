@@ -348,11 +348,11 @@ export class WebClient {
   private readonly resultApi;
 
   /**
-   * Get a test result.
+   * To see a test case\'s steps, call `describeTestCaseResult` with its `test_plan_capability_results[].test_case_results[].id`.
    * @summary Get a test result.
    * @param {number} projectId For example, 1 for the following URL: https://app.autify.com/projects/1/results/4
    * @param {number} resultId For example, 4 for the following URL: https://app.autify.com/projects/1/results/4
-   * @param {boolean} [getDetails] The flag to get details of the test case result.
+   * @param {boolean} [getDetails] The flag to get details of the test case result. Each test case result then carries its &#x60;steps&#x60;, which is &#x60;null&#x60; when the test case has no detailed output, for example one that ended in an internal error before uploading it, is still running, or is past its retention period.
    * @param {Array<'failed' | 'internal_error' | 'review_needed'>} [statuses] Return only the test case results matching any of these filters, the same ones the result page offers. &#x60;failed&#x60; matches failed and internal-error test cases, &#x60;internal_error&#x60; only internal errors, and &#x60;review_needed&#x60; test cases with element warnings to review. For example &#x60;statuses&#x3D;failed,review_needed&#x60;. Omit to return every test case result.
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
@@ -375,7 +375,7 @@ export class WebClient {
   }
 
   /**
-   * Get the step-by-step breakdown of a single test case result, including the element locators Autify resolved for each step.  A "test case result" is the execution of one scenario on one capability. You can obtain its ID from the `test_plan_capability_results[].test_case_results[].id` field returned by `describeResult`.  Use this to see which step failed and why, and to read back the locators Autify generated for an element, which are usually better than a selector you would write by hand.  To see what the page looked like, fetch a step\'s `screenshot_url`. On a failed step, compare its screenshot with the one from the step before it.  Note: a step reports its keyword as `action_type`, the same enum `listStepKeywords` and `describeScenario` use, rather than as a name. The localized label the UI shows appears only in `describeResult` (`get_details`).  Values typed into a password field are returned as `******`.
+   * Get the step-by-step breakdown of a single test case result, including the element locators Autify resolved for each step.  A "test case result" is the execution of one scenario on one capability. You can obtain its ID from the `test_plan_capability_results[].test_case_results[].id` field returned by `describeResult`.  Use this to see which step failed and why, and to read back the locators Autify generated for an element, which are usually better than a selector you would write by hand.  To see what the page looked like, fetch a step\'s `screenshot_url`. On a failed step, compare its screenshot with the one from the step before it.  Note: a step reports its keyword as `action_type`, the same enum `listStepKeywords` and `describeScenario` use, rather than as a name. This response doesn\'t include the localized label the UI shows.  Values typed into a password field are returned as `******`.
    * @summary Get the steps and element locators of a test case result.
    * @param {number} projectId For example, 1 for the following URL: https://app.autify.com/projects/1/results/4
    * @param {number} testCaseResultId The ID of the test case result. Obtainable from the &#x60;test_case_results[].id&#x60; field of &#x60;describeResult&#x60;.
@@ -423,7 +423,7 @@ export class WebClient {
   }
 
   /**
-   * List the test results of a single scenario, newest first.  Each entry is one execution of that scenario on one capability, so a scenario run against three browsers contributes three entries. Use this to see how one scenario has been doing over time, which `listResults` cannot answer: that endpoint returns whole test plan executions and is filterable only by test plan.  `review_needed` is the number of "Review needed" element warnings raised by that execution. A count that climbs over recent results means the scenario\'s element locators are drifting.
+   * List the test results of a single scenario, newest first.  Each entry is one execution of that scenario on one capability, so a scenario run against three browsers contributes three entries. Use this to see how one scenario has been doing over time, which `listResults` cannot answer: that endpoint returns whole test plan executions and is filterable only by test plan.  `review_needed` is the number of "Review needed" element warnings raised by that execution. A count that climbs over recent results means the scenario\'s element locators are drifting.  To see an entry\'s steps, call `describeTestCaseResult` with its `id`.
    * @summary List the test results of one scenario.
    * @param {number} projectId For example, 1 for the following URL: https://app.autify.com/projects/1/scenarios/2
    * @param {number} scenarioId For example, 2 for the following URL: https://app.autify.com/projects/1/scenarios/2
